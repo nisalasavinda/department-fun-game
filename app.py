@@ -1008,6 +1008,6 @@ else:
     """, unsafe_allow_html=True)
 
     st.markdown('<div class="fun-title-wrap">🎄 <span class="fun-title-text">CSSD Christmas Party Game 2026</span> 🎅</div>', unsafe_allow_html=True)
-    st.markdown('<div class="fun-subtitle">❄️ Live Projector Edition • Merry Christmas CSSD Team! ❄️</div>', unsafe_allow_html=True)
+    st.markdown('<div class="fun-subtitle">❄️ Merry Christmas CSSD Team! ❄️</div>', unsafe_allow_html=True)
     render_christmas_bgm(sound_on)
     live_host_area()
