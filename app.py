@@ -16,7 +16,7 @@ st.set_page_config(
 )
 
 # --- CONFIG ---
-HOST_PIN = "1234"
+HOST_PIN = "9812"
 QUESTION_DURATION = 30  # seconds
 DEFAULT_APP_URL = "https://department-fun-game-hapsa34ctyncyneasdkdc8.streamlit.app"
 
