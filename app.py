@@ -4,59 +4,84 @@ import qrcode
 from io import BytesIO
 from collections import Counter
 
-st.set_page_config(page_title="Department Fun Game", page_icon="🎉", layout="centered")
+st.set_page_config(page_title="CSSD Christmas Party Game 2026", page_icon="🎄", layout="centered")
 
 # --- HOST ACCESS PIN (Change this to anything you want) ---
 HOST_PIN = "1234"
 QUESTION_DURATION = 30  # seconds
 
-# --- CUSTOM CSS: LIVE ANIMATED BACKGROUND, FLOATING EMOJIS & FUN CARDS ---
+# --- CUSTOM CSS: CHRISTMAS WINTER BACKGROUND, FALLING SNOW & FESTIVE CARDS ---
 st.markdown("""
 <style>
 .stApp {
-    background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #a18cd1, #84fab0, #8fd3f4, #f6d365);
+    background: linear-gradient(-45deg, #0b3d2e, #165b33, #7a0000, #bb2528, #146b3a, #0f2027);
     background-size: 400% 400%;
-    animation: partyBG 12s ease infinite;
+    animation: xmasBG 16s ease infinite;
 }
-@keyframes partyBG {
+@keyframes xmasBG {
     0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
 }
 .block-container {
-    background: rgba(255, 255, 255, 0.90);
+    background: rgba(255, 252, 247, 0.93);
     backdrop-filter: blur(12px);
     border-radius: 24px;
+    border: 3px solid #f8b229;
     padding: 2rem 2.2rem !important;
     margin-top: 1.5rem;
     margin-bottom: 2rem;
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
     position: relative;
     z-index: 2;
 }
-.emoji-bg {
+
+/* Falling Snowflakes & Holiday Icons */
+.snow-bg {
     position: fixed;
     top: 0; left: 0; width: 100%; height: 100%;
     pointer-events: none; overflow: hidden; z-index: 0;
 }
-.emoji {
-    position: absolute; bottom: -60px; font-size: 2.2rem; opacity: 0.7;
-    animation: floatUp linear infinite;
+.flake {
+    position: absolute; top: -60px; font-size: 1.6rem; opacity: 0.85;
+    animation: fallDown linear infinite;
 }
-@keyframes floatUp {
-    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
-    15% { opacity: 0.8; }
-    85% { opacity: 0.8; }
-    100% { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
+@keyframes fallDown {
+    0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.9; }
+    50% { transform: translateY(55vh) translateX(25px) rotate(180deg); opacity: 0.9; }
+    90% { opacity: 0.85; }
+    100% { transform: translateY(115vh) translateX(-15px) rotate(360deg); opacity: 0; }
 }
+
+/* Festive Christmas Title */
 .fun-title {
-    text-align: center; font-size: 2.4rem; font-weight: 900; color: #2d3436;
-    animation: bounceTitle 2.2s ease-in-out infinite; margin-bottom: 0.4rem;
+    text-align: center;
+    font-size: 2.3rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, #b30000, #165b33, #d4a017, #b30000);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shineTitle 4s linear infinite, bounceTitle 2.4s ease-in-out infinite;
+    margin-bottom: 0.2rem;
+}
+@keyframes shineTitle {
+    to { background-position: 200% center; }
 }
 @keyframes bounceTitle {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
+    50% { transform: translateY(-5px); }
 }
+.fun-subtitle {
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #165b33;
+    letter-spacing: 1px;
+    margin-bottom: 1.2rem;
+}
+
 .timer-box {
     text-align: center;
     font-size: 2rem;
@@ -65,25 +90,27 @@ st.markdown("""
     border-radius: 16px;
     color: white;
     margin: 10px 0 20px 0;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    border: 2px solid rgba(255,255,255,0.6);
 }
 .winner-card {
-    background: linear-gradient(135deg, #ff6b6b 0%, #feca57 35%, #48dbfb 70%, #ff9ff3 100%);
+    background: linear-gradient(135deg, #bb2528 0%, #d42426 30%, #f8b229 65%, #165b33 100%);
     background-size: 200% 200%;
-    padding: 32px 22px; border-radius: 22px; text-align: center; color: #1e272e;
-    box-shadow: 0 12px 35px rgba(255, 107, 107, 0.4);
+    padding: 32px 22px; border-radius: 22px; text-align: center; color: #fff;
+    border: 3px solid #f8b229;
+    box-shadow: 0 12px 35px rgba(187, 37, 40, 0.45);
     margin: 18px 0 25px 0;
-    animation: winnerPulse 2s ease-in-out infinite, partyBG 6s ease infinite;
+    animation: winnerPulse 2s ease-in-out infinite, xmasBG 6s ease infinite;
 }
 @keyframes winnerPulse {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.03); }
 }
-.winner-title { font-size: 1.15rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
-.winner-name { font-size: 3.1rem; font-weight: 900; margin: 4px 0; color: #111; }
+.winner-title { font-size: 1.15rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; text-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+.winner-name { font-size: 3.1rem; font-weight: 900; margin: 4px 0; color: #fff; text-shadow: 0 3px 10px rgba(0,0,0,0.35); }
 .winner-stats {
-    font-size: 1.15rem; font-weight: 700; margin-top: 8px;
-    background: rgba(255, 255, 255, 0.85); display: inline-block;
+    font-size: 1.15rem; font-weight: 800; margin-top: 8px; color: #165b33;
+    background: rgba(255, 255, 255, 0.92); display: inline-block;
     padding: 6px 18px; border-radius: 50px;
 }
 .vote-row { margin-bottom: 12px; }
@@ -91,30 +118,34 @@ st.markdown("""
     font-size: 1.05rem; font-weight: 700; margin-bottom: 4px;
     display: flex; justify-content: space-between; color: #2d3436;
 }
-.bar-bg { background-color: #dfe6e9; border-radius: 14px; height: 26px; width: 100%; overflow: hidden; }
+.bar-bg { background-color: #e8e2d9; border-radius: 14px; height: 26px; width: 100%; overflow: hidden; }
 .bar-fill { height: 100%; border-radius: 14px; transition: width 0.4s ease-in-out; }
 .player-pill {
     display: inline-block;
-    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    background: linear-gradient(135deg, #165b33, #1e824c);
     color: white; font-weight: 700; padding: 8px 16px;
+    border: 2px solid #f8b229;
     border-radius: 50px; margin: 5px; font-size: 1rem;
-    box-shadow: 0 4px 10px rgba(108, 92, 231, 0.3);
+    box-shadow: 0 4px 10px rgba(22, 91, 51, 0.3);
 }
 .summary-card {
     padding: 18px 22px; border-radius: 16px; margin-bottom: 14px;
-    color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    color: #fff; border: 2px solid rgba(248, 178, 41, 0.85);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
 }
 </style>
 
-<div class="emoji-bg">
-    <div class="emoji" style="left: 5%; animation-duration: 9s; animation-delay: 0s;">🎉</div>
-    <div class="emoji" style="left: 15%; animation-duration: 12s; animation-delay: 2s;">😂</div>
-    <div class="emoji" style="left: 28%; animation-duration: 10s; animation-delay: 4s;">🎈</div>
-    <div class="emoji" style="left: 42%; animation-duration: 14s; animation-delay: 1s;">🥳</div>
-    <div class="emoji" style="left: 58%; animation-duration: 11s; animation-delay: 3s;">✨</div>
-    <div class="emoji" style="left: 72%; animation-duration: 13s; animation-delay: 0.5s;">🏆</div>
-    <div class="emoji" style="left: 85%; animation-duration: 9.5s; animation-delay: 2.5s;">🎊</div>
-    <div class="emoji" style="left: 93%; animation-duration: 12.5s; animation-delay: 1.5s;">🔥</div>
+<div class="snow-bg">
+    <div class="flake" style="left: 4%; animation-duration: 9s; animation-delay: 0s; font-size: 1.8rem;">❄️</div>
+    <div class="flake" style="left: 12%; animation-duration: 13s; animation-delay: 2s;">🎄</div>
+    <div class="flake" style="left: 22%; animation-duration: 10s; animation-delay: 4s; font-size: 1.4rem;">❄️</div>
+    <div class="flake" style="left: 33%; animation-duration: 14s; animation-delay: 1s;">⭐</div>
+    <div class="flake" style="left: 45%; animation-duration: 11s; animation-delay: 3s; font-size: 2rem;">❄️</div>
+    <div class="flake" style="left: 56%; animation-duration: 12s; animation-delay: 0.5s;">🎁</div>
+    <div class="flake" style="left: 67%; animation-duration: 9.5s; animation-delay: 2.5s; font-size: 1.5rem;">❄️</div>
+    <div class="flake" style="left: 77%; animation-duration: 15s; animation-delay: 1.5s;">🎅</div>
+    <div class="flake" style="left: 86%; animation-duration: 10.5s; animation-delay: 3.5s; font-size: 1.9rem;">❄️</div>
+    <div class="flake" style="left: 94%; animation-duration: 13.5s; animation-delay: 0.8s;">🔔</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -123,11 +154,21 @@ st.markdown("""
 def get_game_state():
     return {
         "questions": [
-            "Who is the most innocent person in the department?",
-            "Who is most likely to be late to a morning meeting?",
-            "Who drinks the most tea or coffee?",
-            "Who is the funniest person in the team?",
-            "Who always knows the latest office gossip?",
+            "Who always shows up the moment snacks arrive?\nකෑම එකක් ගෙනාව ගමන් ඉවෙන් වගේ මුලින්ම එතැනට එන්නේ කවුද?",
+            "Who disappears the second office hours end?\nඔෆිස් ඉවර වෙන වෙලාවට හරියටම අතුරුදහන් වෙන්නේ කවුද?",
+            "Who looks the busiest while doing nothing?\nමොකුත් නොකර ගොඩක් බිසී වගේ පෙන්නන්නේ කවුද?",
+            "Who makes confident predictions that always turn out completely wrong?\nලොකු විශ්වාසයකින් අනාවැකි කියලා හැමදාම ඒකේ අනිත් පැත්ත වෙන්නේ කාටද?",
+            "Who always has an \"urgent family function\" on office trip days?\nඔෆිස් ට්‍රිප් එකක් දාපු ගමන් \"හදිසි ගෙදර වැඩක්\" වැටෙන්නේ කාටද?",
+            "Who suddenly has free time the second a girl asks for help?\nගෑනු ළමයෙක් උදව්වක් ඉල්ලපු ගමන් හදිසියේම ෆ්‍රී වෙන්නේ කවුද?",
+            "Which teammate would you want with you on a deserted island?\nපාලු දූපතක තනි වුණොත් ඔයා ළඟින්ම තියාගන්න කැමති කාවද?",
+            "Whose smile or laugh can instantly fix a stressful day?\nහිනාවෙන් හරි කතාවෙන් හරි ඔෆිස් එකේ ස්ට්‍රෙස් එක නැති කරන්නේ කවුද?",
+            "Who is always the first to drop everything and help a teammate?\nතමන්ගේ වැඩේ පැත්තකින් තියලා හැමෝටම උදව් කරන්න දුවගෙන එන්නේ කවුද?",
+            "Who quietly handles the hardest tasks without complaining?\nකිසිම කෙඳිරියක් නැතුව අමාරුම වැඩ ටික කරලා දෙන්නේ කවුද?",
+            "CSSD King 2026",
+            "CSSD Queen 2026",
+            "CSSD Best Drinker of 2026",
+            "CSSD Best Dancer of 2026",
+            "CSSD Best Singer of 2026",
         ],
         "players": [],           # List of joined employee names
         "current_q_index": 0,
@@ -154,14 +195,14 @@ def get_remaining_seconds():
 
 def render_timer(remaining):
     if remaining > 15:
-        bg = "linear-gradient(90deg, #00b894, #00cec9)"
+        bg = "linear-gradient(90deg, #165b33, #2ecc71)"
     elif remaining > 7:
-        bg = "linear-gradient(90deg, #fdcb6e, #e17055)"
+        bg = "linear-gradient(90deg, #d4a017, #f8b229)"
     else:
-        bg = "linear-gradient(90deg, #d63031, #ff7675)"
+        bg = "linear-gradient(90deg, #8b0000, #e74c3c)"
     st.markdown(f'<div class="timer-box" style="background: {bg};">⏳ {remaining}s remaining</div>', unsafe_allow_html=True)
 
-def render_top5_bars(vote_list, title="🔥 Live Top 5"):
+def render_top5_bars(vote_list, title="🎄 Live Top 5"):
     st.subheader(title)
     if not vote_list:
         st.info("Waiting for votes to come in...")
@@ -171,11 +212,11 @@ def render_top5_bars(vote_list, title="🔥 Live Top 5"):
     top5 = counts.most_common(5)
     total = len(vote_list)
     bar_colors = [
-        "linear-gradient(90deg, #ff6b6b, #ee5253)",
-        "linear-gradient(90deg, #48dbfb, #0abde3)",
-        "linear-gradient(90deg, #feca57, #ff9f43)",
-        "linear-gradient(90deg, #1dd1a1, #10ac84)",
-        "linear-gradient(90deg, #ff9ff3, #f368e0)",
+        "linear-gradient(90deg, #bb2528, #e74c3c)",
+        "linear-gradient(90deg, #165b33, #27ae60)",
+        "linear-gradient(90deg, #d4a017, #f8b229)",
+        "linear-gradient(90deg, #8b0000, #c0392b)",
+        "linear-gradient(90deg, #146b3a, #2ecc71)",
     ]
     medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"]
     for i, (name, count) in enumerate(top5):
@@ -193,24 +234,24 @@ def render_top5_bars(vote_list, title="🔥 Live Top 5"):
         </div>
         """, unsafe_allow_html=True)
 
-def render_winner_banner(vote_list, show_balloons=False):
+def render_winner_banner(vote_list, show_snow=False):
     if not vote_list:
         st.warning("No votes were cast for this question.")
         return
-    if show_balloons:
-        st.balloons()
+    if show_snow:
+        st.snow()
     winner_name, winner_count = Counter(vote_list).most_common(1)[0]
     total = len(vote_list)
     st.markdown(f"""
     <div class="winner-card">
-        <div class="winner-title">🏆 Most Voted Winner 🏆</div>
+        <div class="winner-title">🎄 Most Voted Winner 🎄</div>
         <div class="winner-name">{winner_name}</div>
         <div class="winner-stats">{winner_count} out of {total} votes ({round(winner_count/total*100)}%)</div>
     </div>
     """, unsafe_allow_html=True)
 
 # --- SIDEBAR: LOCKED HOST LOGIN ---
-st.sidebar.title("🎉 Party Game")
+st.sidebar.title("🎄 CSSD Party Game")
 mode = st.sidebar.radio("Select Mode", ["🎮 Player (Phone)", "🔒 Host (Big Screen)"])
 
 is_host = False
@@ -237,7 +278,6 @@ def live_player_area():
     phase = state["phase"]
     player_name = st.session_state.get("player_name")
 
-    # Sync if player was deleted by host
     if player_name and player_name not in state["players"]:
         st.session_state["player_name"] = None
         player_name = None
@@ -245,15 +285,14 @@ def live_player_area():
     # --- LOBBY ---
     if phase == "lobby":
         if not player_name:
-            st.subheader("👋 Enter your name to join the game!")
+            st.subheader("🎅 Enter your name to join the Christmas party!")
             with st.form("join_form", clear_on_submit=True):
                 name_input = st.text_input("Your Name (e.g., Nisala, Srinath, Rumesh):")
-                if st.form_submit_button("Join Game 🚀", use_container_width=True):
+                if st.form_submit_button("Join Game 🎁", use_container_width=True):
                     cleaned = name_input.strip().title()
                     if not cleaned:
                         st.warning("Please enter your name.")
                     elif cleaned in state["players"]:
-                        # Re-claim existing name cleanly
                         st.session_state["player_name"] = cleaned
                         st.rerun()
                     else:
@@ -261,12 +300,12 @@ def live_player_area():
                         st.session_state["player_name"] = cleaned
                         st.rerun()
         else:
-            st.success(f"✅ Welcome **{player_name}**! Waiting for Host to start...")
+            st.success(f"✅ Merry Christmas **{player_name}**! Waiting for Host to start...")
 
         st.divider()
         st.subheader(f"Joined Employees ({len(state['players'])})")
         if state["players"]:
-            pills = "".join([f'<span class="player-pill">👤 {p}</span>' for p in state["players"]])
+            pills = "".join([f'<span class="player-pill">🎄 {p}</span>' for p in state["players"]])
             st.markdown(pills, unsafe_allow_html=True)
         else:
             st.caption("No players joined yet.")
@@ -290,13 +329,12 @@ def live_player_area():
                 st.success(f"✅ You voted for **{q_votes_dict[player_name]}**!")
             else:
                 st.error("⏰ Time's up!")
-            # Show live Top 5 after voting
-            render_top5_bars(list(q_votes_dict.values()), title="🔥 Present Voting — Top 5")
+            render_top5_bars(list(q_votes_dict.values()), title="🎄 Present Voting — Top 5")
             st.caption("Updates live automatically. Waiting for Host to reveal winner...")
         else:
             st.write("Tap an employee's name to vote:")
             for option_name in state["players"]:
-                if st.button(f"👉 {option_name}", key=f"vote_btn_{q_idx}_{option_name}", use_container_width=True):
+                if st.button(f"🎁 {option_name}", key=f"vote_btn_{q_idx}_{option_name}", use_container_width=True):
                     state["votes"].setdefault(q_idx, {})[player_name] = option_name
                     st.rerun()
 
@@ -305,14 +343,14 @@ def live_player_area():
         q_votes = list(state["votes"].get(q_idx, {}).values())
         st.caption(f"Question {q_idx + 1} of {len(questions)}")
         st.subheader(f"{q_idx + 1}. {questions[q_idx]}")
-        render_winner_banner(q_votes, show_balloons=False)
+        render_winner_banner(q_votes, show_snow=False)
         render_top5_bars(q_votes, title="📊 Top 5 Results")
         st.info("Waiting for Host to start the next question...")
 
     # --- SUMMARY PHASE ---
     elif phase == "summary":
-        st.balloons()
-        st.success("🏁 All 5 questions are complete! Check the big screen for all 5 winners!")
+        st.snow()
+        st.success("🏁 All 15 questions are complete! Check the big screen for all 15 winners!")
 
 @st.fragment(run_every=1)
 def live_host_area():
@@ -322,7 +360,10 @@ def live_host_area():
     # --- LOBBY ---
     if phase == "lobby":
         with st.expander("📱 Show QR Code for Employees to Join", expanded=True):
-            app_url = st.text_input("Game URL (Use your Network URL or Streamlit Cloud link):", value="http://localhost:8501")
+            app_url = st.text_input(
+                "Game URL (Use your Network URL or Streamlit Cloud link):",
+                value="https://department-fun-game-hapsa34ctyncyneasdkdc8.streamlit.app"
+            )
             st.image(make_qr(app_url), width=220)
             st.caption("Employees scan this, enter their name, and appear below automatically.")
 
@@ -335,7 +376,7 @@ def live_host_area():
         else:
             for p in list(state["players"]):
                 c1, c2 = st.columns([4, 1])
-                c1.markdown(f'<span class="player-pill">👤 {p}</span>', unsafe_allow_html=True)
+                c1.markdown(f'<span class="player-pill">🎄 {p}</span>', unsafe_allow_html=True)
                 if c2.button("🗑️ Delete", key=f"del_{p}"):
                     state["players"].remove(p)
                     st.rerun()
@@ -361,9 +402,8 @@ def live_host_area():
         render_timer(remaining)
 
         st.write(f"**Votes received:** {len(vote_list)} / {len(state['players'])} players")
-        render_top5_bars(vote_list, title="🔥 Live Top 5")
+        render_top5_bars(vote_list, title="🎄 Live Top 5")
 
-        # Auto-advance to winner screen when timer hits 0 or everyone voted
         if remaining == 0 or (len(state["players"]) > 0 and len(vote_list) >= len(state["players"])):
             state["phase"] = "winner"
             st.rerun()
@@ -378,7 +418,7 @@ def live_host_area():
         vote_list = list(state["votes"].get(q_idx, {}).values())
         st.caption(f"Question {q_idx + 1} of {len(questions)}")
         st.header(f"{q_idx + 1}. {questions[q_idx]}")
-        render_winner_banner(vote_list, show_balloons=True)
+        render_winner_banner(vote_list, show_snow=True)
         render_top5_bars(vote_list, title="📊 Top 5 Results")
 
         st.divider()
@@ -389,20 +429,18 @@ def live_host_area():
                 state["q_start_time"] = time.time()
                 st.rerun()
         else:
-            if st.button("🏆 Show All 5 Winners", type="primary", use_container_width=True):
+            if st.button("🏆 Show All 15 Winners", type="primary", use_container_width=True):
                 state["phase"] = "summary"
                 st.rerun()
 
     # --- FINAL SUMMARY ---
     elif phase == "summary":
-        st.balloons()
-        st.header("🏆 Final Winners Board 🏆")
+        st.snow()
+        st.header("🎄 Final Winners Board 🎄")
         summary_gradients = [
-            "linear-gradient(135deg, #ff6b6b, #ee5253)",
-            "linear-gradient(135deg, #48dbfb, #0abde3)",
-            "linear-gradient(135deg, #feca57, #ff9f43)",
-            "linear-gradient(135deg, #1dd1a1, #10ac84)",
-            "linear-gradient(135deg, #ff9ff3, #f368e0)",
+            "linear-gradient(135deg, #bb2528, #8b0000)",
+            "linear-gradient(135deg, #165b33, #0b3d2e)",
+            "linear-gradient(135deg, #d4a017, #b8860b)",
         ]
         for i, q_text in enumerate(questions):
             q_votes = list(state["votes"].get(i, {}).values())
@@ -427,12 +465,13 @@ def live_host_area():
             st.rerun()
 
 # ================= MAIN ROUTER =================
+st.markdown('<div class="fun-title">🎄 CSSD Christmas Party Game 2026 🎅</div>', unsafe_allow_html=True)
+st.markdown('<div class="fun-subtitle">✨ Season\'s Greetings • Vote & Celebrate Together ✨</div>', unsafe_allow_html=True)
+
 if mode == "🎮 Player (Phone)" or not is_host:
-    st.markdown('<div class="fun-title">🎉 Department Fun Game!</div>', unsafe_allow_html=True)
     if mode == "🔒 Host (Big Screen)" and not is_host:
         st.warning("🔒 Host controls are locked. Enter the correct PIN in the sidebar to access hosting mode.")
         st.stop()
     live_player_area()
 else:
-    st.markdown('<div class="fun-title">📺 Host Control Screen</div>', unsafe_allow_html=True)
     live_host_area()
