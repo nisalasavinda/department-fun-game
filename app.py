@@ -20,12 +20,10 @@ HOST_PIN = "1234"
 QUESTION_DURATION = 30  # seconds
 DEFAULT_APP_URL = "https://department-fun-game-hapsa34ctyncyneasdkdc8.streamlit.app"
 
-# --- BUILT-IN CHRISTMAS MUSIC SYNTHESIZER (No external MP3 files required!) ---
+# --- BUILT-IN CHRISTMAS MUSIC SYNTHESIZER ---
 @st.cache_resource
 def build_christmas_audio_b64():
-    """Generates looping Christmas Music-Box medley + Winner Chime as base64 WAVs."""
     sample_rate = 22050
-
     notes_freq = {
         "C4": 261.63, "D4": 293.66, "E4": 329.63, "F4": 349.23, "F#4": 369.99,
         "G4": 392.00, "A4": 440.00, "B4": 493.88,
@@ -33,9 +31,7 @@ def build_christmas_audio_b64():
         "REST": 0.0
     }
 
-    # Jingle Bells + We Wish You a Merry Christmas melody (Note, beats)
     jingle_melody = [
-        # Jingle Bells chorus
         ("E5", 1), ("E5", 1), ("E5", 2),
         ("E5", 1), ("E5", 1), ("E5", 2),
         ("E5", 1), ("G5", 1), ("C5", 1.5), ("D5", 0.5), ("E5", 3), ("REST", 1),
@@ -48,7 +44,6 @@ def build_christmas_audio_b64():
         ("F5", 1), ("F5", 1), ("F5", 1.5), ("F5", 0.5),
         ("F5", 1), ("E5", 1), ("E5", 1), ("E5", 1),
         ("G5", 1), ("G5", 1), ("F5", 1), ("D5", 1), ("C5", 3), ("REST", 1),
-        # We Wish You a Merry Christmas
         ("D4", 1), ("G4", 1), ("G4", 0.5), ("A4", 0.5), ("G4", 0.5), ("F#4", 0.5),
         ("E4", 1), ("E4", 1), ("E4", 1),
         ("A4", 1), ("A4", 0.5), ("B4", 0.5), ("A4", 0.5), ("G4", 0.5),
@@ -79,9 +74,7 @@ def build_christmas_audio_b64():
                         val = 0
                     else:
                         t = s / sample_rate
-                        # Warm music-box bell envelope (fast attack, gentle exponential decay)
                         env = min(1.0, s / (0.008 * sample_rate)) * math.exp(-3.2 * t / max(dur, 0.15))
-                        # Fundamental + soft bell harmonics + subtle sleigh-bell shimmer
                         wave_val = (
                             0.68 * math.sin(2 * math.pi * freq * t)
                             + 0.22 * math.sin(2 * math.pi * (freq * 2) * t)
@@ -111,9 +104,9 @@ QUESTIONS_DATA = [
     {
         "en": "Who disappears the second office hours end?",
         "si": "ඔෆිස් ඉවර වෙන වෙලාවට හරියටම අතුරුදහන් වෙන්නේ කවුද?",
-        "icons": ["🏃‍♂️", "💨", "🕔", "🚪", "⚡"],
+        "icons": ["🏃‍♂️", "💨", "🕟", "🚪", "⚡"],
         "anim": "zoomAcross",
-        "badge": "🕔 4:45 PM Ninja!"
+        "badge": "🕟 4:45 PM Ninja!"
     },
     {
         "en": "Who looks the busiest while doing nothing?",
@@ -208,10 +201,9 @@ QUESTIONS_DATA = [
     },
 ]
 
-# --- FESTIVE CHRISTMAS CSS (DARK-MODE & LIGHT-MODE PROOF!) ---
+# --- FESTIVE CHRISTMAS CSS (100% DARK/LIGHT MODE SAFE) ---
 st.markdown("""
 <style>
-/* Force light color-scheme inside main card so Dark Mode phones NEVER wash out text */
 .block-container {
     color-scheme: light !important;
     background: #fffbf5 !important;
@@ -225,7 +217,6 @@ st.markdown("""
     color: #1e272e !important;
 }
 
-/* Explicitly lock ALL headings, paragraphs, labels & captions inside main card */
 .block-container h1,
 .block-container h2,
 .block-container h3,
@@ -236,7 +227,6 @@ st.markdown("""
 .block-container p,
 .block-container li,
 .block-container label,
-.block-container [data-testid="stMarkdownContainer"] p,
 .block-container [data-testid="stWidgetLabel"] p {
     color: #1e272e !important;
 }
@@ -245,23 +235,70 @@ st.markdown("""
     color: #4a5568 !important;
     font-weight: 600 !important;
 }
+.block-container hr {
+    border-color: #e2d9c8 !important;
+}
 
-/* Lock Text Inputs so Dark Mode doesn't create dark/unreadable boxes */
+/* Custom High-Contrast Notice Boxes (Immune to Streamlit Dark Mode!) */
+.xmas-notice {
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    margin: 10px 0;
+    line-height: 1.4;
+}
+.xmas-notice-success {
+    background: #e6f7ed !important;
+    color: #0d5c2f !important;
+    border: 2px solid #2ecc71 !important;
+}
+.xmas-notice-info {
+    background: #eef6ff !important;
+    color: #104e8b !important;
+    border: 2px solid #54a0ff !important;
+}
+.xmas-notice-warn {
+    background: #fff4e5 !important;
+    color: #8a4b00 !important;
+    border: 2px solid #ff9f43 !important;
+}
+.xmas-notice-error {
+    background: #ffeaea !important;
+    color: #960000 !important;
+    border: 2px solid #ff4d4d !important;
+}
+
+/* Lock Streamlit Alert Boxes too as backup */
+.block-container [data-testid="stAlert"] {
+    background-color: #eef6ff !important;
+    color: #1e272e !important;
+    border: 2px solid #165b33 !important;
+    border-radius: 14px !important;
+}
+.block-container [data-testid="stAlert"] p {
+    color: #1e272e !important;
+    font-weight: 700 !important;
+}
+
+/* Lock Text Inputs */
 .block-container input[type="text"],
 .block-container input[type="password"] {
     background-color: #ffffff !important;
     color: #1e272e !important;
+    -webkit-text-fill-color: #1e272e !important;
     border: 2px solid #165b33 !important;
     border-radius: 12px !important;
     font-weight: 700 !important;
     caret-color: #bb2528 !important;
 }
-.block-container [data-baseweb="input"] {
+.block-container [data-baseweb="input"],
+.block-container [data-baseweb="base-input"] {
     background-color: #ffffff !important;
     border-radius: 12px !important;
 }
 
-/* Lock Secondary Buttons (Player Vote Buttons & Delete Buttons) */
+/* Lock Secondary Buttons & Form Submit Buttons */
 .block-container button[kind="secondary"],
 .block-container [data-testid="stFormSubmitButton"] button {
     background: linear-gradient(135deg, #ffffff, #fff5e4) !important;
@@ -288,7 +325,7 @@ st.markdown("""
     color: #ffffff !important;
 }
 
-/* Lock Primary Action Buttons (Start Game / Next Question) */
+/* Lock Primary Action Buttons & Disabled State */
 .block-container button[kind="primary"] {
     background: linear-gradient(135deg, #bb2528, #e74c3c) !important;
     color: #ffffff !important;
@@ -300,6 +337,15 @@ st.markdown("""
 .block-container button[kind="primary"] p {
     color: #ffffff !important;
     font-weight: 900 !important;
+}
+.block-container button:disabled {
+    background: #d8d2c7 !important;
+    color: #6b6b6b !important;
+    border: 2px solid #bfb8ab !important;
+    opacity: 0.85 !important;
+}
+.block-container button:disabled p {
+    color: #555555 !important;
 }
 
 /* Deep Christmas Winter Gradient Background */
@@ -314,7 +360,7 @@ st.markdown("""
     100% { background-position: 0% 0%; }
 }
 
-/* Twinkling Christmas Fairy Lights Bar at Top */
+/* Twinkling Christmas Fairy Lights Bar */
 .lights-strand {
     position: fixed;
     top: 0; left: 0; width: 100%;
@@ -369,17 +415,21 @@ st.markdown("""
     100% { left: 110vw; transform: translateY(10px) rotate(-4deg); }
 }
 
-/* Festive Header */
-.fun-title {
+/* Festive Header — Emojis kept separate so they render in full color! */
+.fun-title-wrap {
     text-align: center;
-    font-size: 2.6rem;
+    font-size: 2.5rem;
     font-weight: 900;
+    animation: gentleBounce 2.5s ease-in-out infinite;
+    margin-bottom: 0.15rem;
+    line-height: 1.25;
+}
+.fun-title-text {
     background: linear-gradient(90deg, #b30000, #165b33, #c89200, #b30000);
     background-size: 200% auto;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    animation: shineTitle 4s linear infinite, gentleBounce 2.5s ease-in-out infinite;
-    margin-bottom: 0.15rem;
+    animation: shineTitle 4s linear infinite;
 }
 @keyframes shineTitle { to { background-position: 200% center; } }
 @keyframes gentleBounce {
@@ -391,7 +441,7 @@ st.markdown("""
     color: #165b33 !important; letter-spacing: 1.2px; margin-bottom: 1rem;
 }
 
-/* JUMPING QUESTION CARD ANIMATION */
+/* JUMPING QUESTION CARD */
 .question-jump-card {
     background: linear-gradient(135deg, #fffdf9 0%, #fff3d6 100%) !important;
     border: 3px solid #bb2528;
@@ -414,20 +464,20 @@ st.markdown("""
     padding: 5px 16px; border-radius: 50px; margin-bottom: 10px;
 }
 .q-en {
-    font-size: 1.9rem; font-weight: 900; color: #1e272e !important; line-height: 1.25; margin-bottom: 8px;
+    font-size: 1.85rem; font-weight: 900; color: #1e272e !important; line-height: 1.25; margin-bottom: 8px;
 }
 .q-si {
-    font-size: 1.45rem; font-weight: 700; color: #165b33 !important; line-height: 1.35;
+    font-size: 1.4rem; font-weight: 700; color: #165b33 !important; line-height: 1.35;
 }
 
-/* QUESTION-SPECIFIC ANIMATION STAGE */
+/* QUESTION ANIMATION STAGE */
 .q-anim-stage {
     display: flex; justify-content: center; align-items: center;
     gap: 22px; padding: 16px 12px; margin: 10px 0 14px 0;
     background: linear-gradient(90deg, rgba(22,91,51,0.10), rgba(248,178,41,0.22), rgba(187,37,40,0.10));
     border-radius: 18px; overflow: hidden;
 }
-.q-icon { font-size: 2.8rem; display: inline-block; }
+.q-icon { font-size: 2.7rem; display: inline-block; }
 .snackBounce { animation: snackBounceKF 1.1s ease-in-out infinite; }
 @keyframes snackBounceKF {
     0%, 100% { transform: translateY(0) scale(1); }
@@ -486,7 +536,7 @@ st.markdown("""
 .winner-card {
     background: linear-gradient(135deg, #bb2528 0%, #e74c3c 30%, #f8b229 65%, #165b33 100%);
     background-size: 200% 200%;
-    padding: 36px 24px; border-radius: 24px; text-align: center; color: #ffffff !important;
+    padding: 34px 22px; border-radius: 24px; text-align: center; color: #ffffff !important;
     border: 4px solid #fff3c4;
     box-shadow: 0 15px 40px rgba(187, 37, 40, 0.5);
     margin: 14px 0 22px 0;
@@ -496,10 +546,10 @@ st.markdown("""
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.03); }
 }
-.winner-title { font-size: 1.25rem; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: #ffffff !important; text-shadow: 0 2px 6px rgba(0,0,0,0.35); }
-.winner-name { font-size: 3.3rem; font-weight: 900; margin: 6px 0; color: #ffffff !important; text-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+.winner-title { font-size: 1.2rem; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: #ffffff !important; text-shadow: 0 2px 6px rgba(0,0,0,0.35); }
+.winner-name { font-size: 2.9rem; font-weight: 900; margin: 8px 0; color: #ffffff !important; text-shadow: 0 4px 12px rgba(0,0,0,0.4); line-height: 1.2; }
 .winner-stats {
-    font-size: 1.2rem; font-weight: 800; margin-top: 8px; color: #165b33 !important;
+    font-size: 1.15rem; font-weight: 800; margin-top: 8px; color: #165b33 !important;
     background: rgba(255, 255, 255, 0.95); display: inline-block;
     padding: 6px 20px; border-radius: 50px;
 }
@@ -528,7 +578,6 @@ st.markdown("""
 }
 .summary-card div { color: #ffffff !important; }
 
-/* Custom Explicit Section Title Banner (Never disappears in Dark Mode) */
 .section-heading {
     font-size: 1.45rem;
     font-weight: 900;
@@ -549,7 +598,7 @@ st.markdown("""
     <div class="bulb red"></div><div class="bulb gold"></div><div class="bulb green"></div><div class="bulb blue"></div>
 </div>
 
-<!-- Flying Santa Sleigh + Continuous Heavy Snowfall -->
+<!-- Flying Santa Sleigh + Continuous Snowfall -->
 <div class="santa-fly">🦌🦌🛷🎅🎁✨</div>
 <div class="snow-bg">
     <div class="flake" style="left: 3%; animation-duration: 8s; animation-delay: 0s; font-size: 1.8rem;">❄️</div>
@@ -572,16 +621,29 @@ st.markdown("""
 @st.cache_resource
 def get_game_state():
     return {
-        "players": [],           # Joined employee names
+        "players": [],
         "current_q_index": 0,
-        "phase": "lobby",        # "lobby" -> "voting" -> "winner" -> "summary"
+        "phase": "lobby",
         "q_start_time": None,
-        "votes": {}              # {q_index: {"voter_name": "voted_for_name"}}
+        "votes": {}
     }
 
 state = get_game_state()
 
 # --- HELPERS ---
+def notice_box(text: str, kind: str = "info"):
+    """Dark-mode-proof high-contrast status banner."""
+    st.markdown(f'<div class="xmas-notice xmas-notice-{kind}">{text}</div>', unsafe_allow_html=True)
+
+def get_top_winners(vote_list):
+    """Returns (list_of_tied_first_place_names, top_vote_count, total_votes)."""
+    if not vote_list:
+        return [], 0, 0
+    counts = Counter(vote_list)
+    top_count = max(counts.values())
+    winners = [name for name, c in counts.items() if c == top_count]
+    return winners, top_count, len(vote_list)
+
 def make_qr(url: str):
     qr = qrcode.make(url)
     buf = BytesIO()
@@ -589,19 +651,17 @@ def make_qr(url: str):
     return buf.getvalue()
 
 def render_christmas_bgm(enabled: bool):
-    """Renders a persistent looping HTML5 audio player outside the 1s fragment so music never stutters."""
     if not enabled:
         return
     st.markdown(f"""
     <div style="text-align:center; margin-bottom: 8px;">
-        <audio id="xmas-bgm" autoplay loop controls style="height: 32px; border-radius: 20px; opacity: 0.88;">
+        <audio id="xmas-bgm" autoplay loop controls style="height: 32px; border-radius: 20px; opacity: 0.9;">
             <source src="data:audio/wav;base64,{AUDIO_DATA['bgm']}" type="audio/wav">
         </audio>
     </div>
     """, unsafe_allow_html=True)
 
 def play_winner_fanfare(q_idx: int):
-    """Plays a short celebratory bell chime once when a winner is revealed."""
     token = f"fanfare_played_{q_idx}"
     if st.session_state.get(token):
         return
@@ -648,10 +708,11 @@ def render_question_card(q_idx, include_stage=True):
 def render_top5_bars(vote_list, title="🎄 Live Top 5"):
     st.markdown(f'<div class="section-heading">{title}</div>', unsafe_allow_html=True)
     if not vote_list:
-        st.info("Waiting for votes to come in... 🎅")
+        notice_box("🎅 Waiting for votes to come in...", "info")
         return
 
     counts = Counter(vote_list)
+    top_count = max(counts.values())
     top5 = counts.most_common(5)
     total = len(vote_list)
     bar_colors = [
@@ -664,11 +725,12 @@ def render_top5_bars(vote_list, title="🎄 Live Top 5"):
     medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"]
     for i, (name, count) in enumerate(top5):
         pct = round((count / total) * 100)
-        color = bar_colors[i % len(bar_colors)]
+        color = bar_colors[0] if count == top_count else bar_colors[i % len(bar_colors)]
+        medal = "🥇" if count == top_count else medals[i]
         st.markdown(f"""
         <div class="vote-row">
             <div class="vote-label">
-                <span>{medals[i]} {name}</span>
+                <span>{medal} {name}</span>
                 <span>{count} vote(s) — {pct}%</span>
             </div>
             <div class="bar-bg">
@@ -679,17 +741,21 @@ def render_top5_bars(vote_list, title="🎄 Live Top 5"):
 
 def render_winner_banner(vote_list, q_idx):
     if not vote_list:
-        st.warning("No votes were cast for this question.")
+        notice_box("⚠️ No votes were cast for this question.", "warn")
         return
     q = QUESTIONS_DATA[q_idx]
-    winner_name, winner_count = Counter(vote_list).most_common(1)[0]
-    total = len(vote_list)
+    winners, top_count, total = get_top_winners(vote_list)
+    winners_display = " & ".join(winners)
+    title_label = "TIE — JOINT WINNERS!" if len(winners) > 1 else "WINNER!"
+    pct = round((top_count / total) * 100)
+    each_text = " each" if len(winners) > 1 else ""
+
     st.markdown(f"""
     <!-- winner_{q_idx} -->
     <div class="winner-card">
-        <div class="winner-title">🎄 {q["badge"]} — WINNER! 🎄</div>
-        <div class="winner-name">🏆 {winner_name} 🏆</div>
-        <div class="winner-stats">{winner_count} out of {total} votes ({round(winner_count/total*100)}%)</div>
+        <div class="winner-title">🎄 {q["badge"]} — {title_label} 🎄</div>
+        <div class="winner-name">🏆 {winners_display} 🏆</div>
+        <div class="winner-stats">{top_count} out of {total} votes{each_text} ({pct}%)</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -737,7 +803,7 @@ def live_player_area():
                 if st.form_submit_button("Join Party Game 🎁", use_container_width=True):
                     cleaned = name_input.strip().title()
                     if not cleaned:
-                        st.warning("Please enter your name.")
+                        notice_box("⚠️ Please enter your name.", "warn")
                     elif cleaned in state["players"]:
                         st.session_state["player_name"] = cleaned
                         st.rerun()
@@ -746,7 +812,7 @@ def live_player_area():
                         st.session_state["player_name"] = cleaned
                         st.rerun()
         else:
-            st.success(f"🎄 Merry Christmas **{player_name}**! Look at the projector — game starts soon!")
+            notice_box(f"🎄 Merry Christmas <b>{player_name}</b>! Look at the projector — game starts soon!", "success")
 
         st.divider()
         st.markdown(f'<div class="section-heading">🎄 Joined Teammates ({len(state["players"])})</div>', unsafe_allow_html=True)
@@ -754,11 +820,11 @@ def live_player_area():
             pills = "".join([f'<span class="player-pill">🎄 {p}</span>' for p in state["players"]])
             st.markdown(pills, unsafe_allow_html=True)
         else:
-            st.caption("Waiting for players to join...")
+            notice_box("🎅 Waiting for players to join...", "info")
 
     elif phase == "voting":
         if not player_name:
-            st.warning("Game is already in progress! Check the projector screen.")
+            notice_box("⚠️ Game is already in progress! Check the projector screen.", "warn")
             return
 
         remaining = get_remaining_seconds()
@@ -770,12 +836,12 @@ def live_player_area():
 
         if has_voted or remaining == 0:
             if has_voted:
-                st.success(f"✅ You voted for **{q_votes_dict[player_name]}**!")
+                notice_box(f"✅ You voted for <b>{q_votes_dict[player_name]}</b>!", "success")
             else:
-                st.error("⏰ Time's up!")
+                notice_box("⏰ Time's up!", "error")
             render_top5_bars(list(q_votes_dict.values()), title="🎄 Present Voting — Top 5")
         else:
-            st.markdown(f"<p style='font-weight:800; color:#1e272e;'>Playing as <b>{player_name}</b> — Tap a teammate to vote:</p>", unsafe_allow_html=True)
+            st.markdown(f"<p style='font-weight:800; color:#1e272e !important;'>Playing as <b>{player_name}</b> — Tap a teammate to vote:</p>", unsafe_allow_html=True)
             for option_name in state["players"]:
                 if st.button(f"🎁 {option_name}", key=f"vote_btn_{q_idx}_{option_name}", use_container_width=True):
                     state["votes"].setdefault(q_idx, {})[player_name] = option_name
@@ -788,7 +854,7 @@ def live_player_area():
         render_top5_bars(q_votes, title="📊 Top 5 Results")
 
     elif phase == "summary":
-        st.success("🎅 Ho Ho Ho! All 15 awards are complete! Look at the projector for the Grand Winners Board!")
+        notice_box("🎅 Ho Ho Ho! All 15 awards are complete! Look at the projector for the Grand Winners Board!", "success")
 
 # ================= HOST PROJECTOR FRAGMENT (LANDSCAPE) =================
 @st.fragment(run_every=1)
@@ -801,7 +867,7 @@ def live_host_area():
         st.session_state["last_snow_token"] = snow_token
         st.snow()
 
-    # --- LOBBY (2-Column Projector Layout) ---
+    # --- LOBBY ---
     if phase == "lobby":
         left, right = st.columns([1, 1.5], gap="large")
         with left:
@@ -815,7 +881,7 @@ def live_host_area():
             st.caption("Host can remove duplicate/typo names below (players join from their phones).")
 
             if not state["players"]:
-                st.info("Waiting for CSSD teammates to scan and join... 🎄")
+                notice_box("🎄 Waiting for CSSD teammates to scan and join...", "info")
             else:
                 p_cols = st.columns(2)
                 for idx, p in enumerate(list(state["players"])):
@@ -836,7 +902,7 @@ def live_host_area():
             if not can_start:
                 st.caption("Need at least 2 joined players to start.")
 
-    # --- VOTING (2-Column Landscape Projector View) ---
+    # --- VOTING ---
     elif phase == "voting":
         remaining = get_remaining_seconds()
         q_votes_dict = state["votes"].setdefault(q_idx, {})
@@ -858,7 +924,7 @@ def live_host_area():
             state["phase"] = "winner"
             st.rerun()
 
-    # --- WINNER (2-Column Landscape Projector View) ---
+    # --- WINNER ---
     elif phase == "winner":
         vote_list = list(state["votes"].get(q_idx, {}).values())
         play_winner_fanfare(q_idx)
@@ -881,7 +947,7 @@ def live_host_area():
                     state["phase"] = "summary"
                     st.rerun()
 
-    # --- FINAL SUMMARY (3-Column Widescreen Projector Hall of Fame) ---
+    # --- FINAL SUMMARY (SHOWS ALL TIED 1ST PLACE WINNERS TOO) ---
     elif phase == "summary":
         st.markdown("<h2 style='text-align:center; color:#8b0000 !important;'>🎄 CSSD 2026 Christmas Hall of Fame 🎅</h2>", unsafe_allow_html=True)
         summary_gradients = [
@@ -895,14 +961,15 @@ def live_host_area():
             bg = summary_gradients[i % len(summary_gradients)]
             icon = q["icons"][0]
             if q_votes:
-                w_name, w_count = Counter(q_votes).most_common(1)[0]
-                winner_text = f"🥇 {w_name} ({w_count}/{len(q_votes)})"
+                winners, top_count, total = get_top_winners(q_votes)
+                winners_str = " & ".join(winners)
+                winner_text = f"🥇 {winners_str} ({top_count}/{total})"
             else:
                 winner_text = "No votes"
             cols[i % 3].markdown(f"""
             <div class="summary-card" style="background: {bg}; animation-delay: {i * 0.06}s;">
                 <div style="font-size: 0.9rem; opacity: 0.95; font-weight:700;">Q{i+1} {icon} {q['en']}</div>
-                <div style="font-size: 1.55rem; font-weight: 900; margin-top: 6px;">{winner_text}</div>
+                <div style="font-size: 1.45rem; font-weight: 900; margin-top: 6px;">{winner_text}</div>
             </div>
             """, unsafe_allow_html=True)
 
@@ -925,12 +992,12 @@ if mode == "🎮 Player (Phone)" or not is_host:
     </style>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="fun-title">🎄 CSSD Christmas Party 2026 🎅</div>', unsafe_allow_html=True)
+    st.markdown('<div class="fun-title-wrap">🎄 <span class="fun-title-text">CSSD Christmas Party 2026</span> 🎅</div>', unsafe_allow_html=True)
     st.markdown('<div class="fun-subtitle">✨ Vote, Laugh & Celebrate Together ✨</div>', unsafe_allow_html=True)
     render_christmas_bgm(sound_on)
 
     if mode == "🔒 Host (Projector)" and not is_host:
-        st.warning("🔒 Projector Host view is locked. Open the top-left sidebar (`>`) and enter the Host PIN.")
+        notice_box("🔒 Projector Host view is locked. Open the top-left sidebar (<b>&gt;</b>) and enter the Host PIN.", "warn")
         st.stop()
     live_player_area()
 else:
@@ -940,7 +1007,7 @@ else:
     </style>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="fun-title">🎄 CSSD Christmas Party Game 2026 🎅</div>', unsafe_allow_html=True)
+    st.markdown('<div class="fun-title-wrap">🎄 <span class="fun-title-text">CSSD Christmas Party Game 2026</span> 🎅</div>', unsafe_allow_html=True)
     st.markdown('<div class="fun-subtitle">❄️ Live Projector Edition • Merry Christmas CSSD Team! ❄️</div>', unsafe_allow_html=True)
     render_christmas_bgm(sound_on)
     live_host_area()
