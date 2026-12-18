@@ -113,7 +113,7 @@ QUESTIONS_DATA = [
         "si": "ඔෆිස් ඉවර වෙන වෙලාවට හරියටම අතුරුදහන් වෙන්නේ කවුද?",
         "icons": ["🏃‍♂️", "💨", "🕔", "🚪", "⚡"],
         "anim": "zoomAcross",
-        "badge": "🕔 5:00 PM Ninja!"
+        "badge": "🕔 4:45 PM Ninja!"
     },
     {
         "en": "Who looks the busiest while doing nothing?",
